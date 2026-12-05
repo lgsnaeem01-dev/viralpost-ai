@@ -193,7 +193,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return [];}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('Browser storage is not available');}}
 function getCount(){try{return parseInt(localStorage.getItem('vp_count'),10)||0;}catch(e){return 0;}}
-function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},1800);}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},2200);}
 
 function makeCaption(o){
  var out=[],b=shuffle(BODY[o.lang]);
@@ -235,6 +235,20 @@ function make(tool,o){
 function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
 function hideMsg(){$('msg').style.display='none';}
 
+/* ===== Version 2: real AI through /api/generate (falls back to templates) ===== */
+function finishGen(text,o,isAI){
+ lastOut=text;
+ var out=$('out');
+ out.textContent=text;
+ out.setAttribute('dir',o.lang==='ur'&&o.tool!=='hashtag'?'rtl':'ltr');
+ $('load').style.display='none';
+ out.style.display='block';
+ var h=lsGet('vp_hist');
+ h.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:o.tool,platform:o.platform,lang:o.lang,tone:o.tone,topic:o.topic,text:text,date:new Date().toLocaleString()});
+ lsSet('vp_hist',h.slice(0,20));
+ try{localStorage.setItem('vp_count',getCount()+1);}catch(e){}
+ toast(isAI?'\u2728 Written by AI':'AI server not connected - template used');
+}
 function generate(isRegen){
  hideMsg();
  var topic=$('topic').value.replace(/^\s+|\s+$/g,'');
@@ -246,20 +260,18 @@ function generate(isRegen){
  $('resCard').style.display='block';
  $('out').style.display='none';
  $('load').style.display='block';
- setTimeout(function(){
-  var text=make(cur,o);
-  lastOut=text;
-  var out=$('out');
-  out.textContent=text;
-  out.setAttribute('dir',o.lang==='ur'&&cur!=='hashtag'?'rtl':'ltr');
-  $('load').style.display='none';
-  out.style.display='block';
-  var h=lsGet('vp_hist');
-  h.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:cur,platform:o.platform,lang:o.lang,tone:o.tone,topic:o.topic,text:text,date:new Date().toLocaleString()});
-  lsSet('vp_hist',h.slice(0,20));
-  try{localStorage.setItem('vp_count',getCount()+1);}catch(e){}
- },1100);
+ fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+ .then(function(r){
+  return r.json().then(function(d){
+   if(!r.ok||!d.text)throw new Error(d.error||'Server error');
+   return d.text;
+  });
+ })
+ .then(function(text){finishGen(text,o,true);})
+ .catch(function(){finishGen(make(o.tool,o),o,false);});
 }
+/* ===== end Version 2 ===== */
+
 function clearAll(){
  $('topic').value='';lastIn=null;lastOut='';hideMsg();
  $('resCard').style.display='none';$('out').textContent='';
@@ -349,44 +361,5 @@ $('homeTools').innerHTML=toolCards();
 $('dashTools').innerHTML=toolCards();
 go('home');
 </script>
-
-go('home');
-/* ===== VERSION 2: real AI via /api/generate (falls back to templates) ===== */
-function finishGen(text,o,isAI){
- lastOut=text;
- var out=$('out');
- out.textContent=text;
- out.setAttribute('dir',o.lang==='ur'&&o.tool!=='hashtag'?'rtl':'ltr');
- $('load').style.display='none';
- out.style.display='block';
- var h=lsGet('vp_hist');
- h.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:o.tool,platform:o.platform,lang:o.lang,tone:o.tone,topic:o.topic,text:text,date:new Date().toLocaleString()});
- lsSet('vp_hist',h.slice(0,20));
- try{localStorage.setItem('vp_count',getCount()+1);}catch(e){}
- toast(isAI?'\u2728 Written by AI':'AI server not connected - template used');
-}
-generate=function(isRegen){
- hideMsg();
- var topic=$('topic').value.replace(/^\s+|\s+$/g,'');
- if(isRegen&&!topic&&lastIn){topic=lastIn.topic;$('topic').value=topic;}
- if(!topic){showMsg('\uD83D\uDE0A Please type your topic or idea first, then press Generate.');$('topic').focus();return;}
- if(isRegen&&!lastIn){showMsg('Nothing to regenerate yet. Press Generate first.');return;}
- var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
- lastIn=o;
- $('resCard').style.display='block';
- $('out').style.display='none';
- $('load').style.display='block';
- fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
- .then(function(r){
-  return r.json().then(function(d){
-   if(!r.ok||!d.text)throw new Error(d.error||'Server error');
-   return d.text;
-  });
- })
- .then(function(text){finishGen(text,o,true);})
- .catch(function(){finishGen(make(o.tool,o),o,false);});
-};
-/* ===== END VERSION 2 ===== */
-</script>
- </body>
+</body>
 </html>
