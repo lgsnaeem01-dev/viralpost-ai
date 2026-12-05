@@ -90,6 +90,11 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
 .cta2 .btn{background:#fff;color:#2b1b8a}
 .foot{text-align:center;color:var(--mu);font-size:13px;padding:20px 0 6px;border-top:1px solid var(--line);margin-top:30px;line-height:1.7}
 @media(max-width:800px){.hero2 h1{font-size:32px}.sec{font-size:22px}}
+.in{width:100%;background:#0b1330;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}
+.in:focus{border-color:#7c3aed}
+a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
+.chk{display:flex;align-items:center;gap:10px;margin:6px 0 16px;color:var(--tx);font-size:14px}
+.chk input{width:18px;height:18px}
 .cvwrap{text-align:center;margin:14px 0}
 .cvwrap canvas{max-width:100%;max-height:70vh;border-radius:12px;border:1px solid var(--line)}
 @media(max-width:800px){.side{transform:translateX(-100%)}.side.open{transform:none}.menu{display:block}.main{margin-left:0;padding:62px 16px 24px}.hero h1{font-size:32px}}
@@ -115,6 +120,11 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-bio" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-title" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></symbol>
+<symbol id="i-brand" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></symbol>
 </defs></svg>
 <div class="side" id="side">
  <div class="brand" onclick="go('home')"><svg class="logo" viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M18 5L8 18h7l-1 9 10-13h-7z" fill="#fff"/></svg><span>ViralPost AI</span></div>
@@ -124,6 +134,11 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
  <button class="nav" data-k="hashtag" onclick="go('gen','hashtag')"><svg class="ic"><use href="#i-hashtag"/></svg>Hashtag Generator</button>
  <button class="nav" data-k="hook" onclick="go('gen','hook')"><svg class="ic"><use href="#i-hook"/></svg>Viral Hooks</button>
  <button class="nav" data-k="script" onclick="go('gen','script')"><svg class="ic"><use href="#i-script"/></svg>Video Script</button>
+ <button class="nav" data-k="bio" onclick="go('gen','bio')"><svg class="ic"><use href="#i-bio"/></svg>Bio Generator</button>
+ <button class="nav" data-k="ytitle" onclick="go('gen','ytitle')"><svg class="ic"><use href="#i-title"/></svg>YouTube Titles</button>
+ <button class="nav" data-k="calendar" onclick="go('gen','calendar')"><svg class="ic"><use href="#i-calendar"/></svg>Content Calendar</button>
+ <button class="nav" data-k="reply" onclick="go('gen','reply')"><svg class="ic"><use href="#i-reply"/></svg>Comment Replies</button>
+ <button class="nav" data-k="brand" onclick="go('brand')"><svg class="ic"><use href="#i-brand"/></svg>Brand Profile</button>
  <button class="nav" data-k="hist" onclick="go('hist')"><svg class="ic"><use href="#i-hist"/></svg>History &amp; Saved</button>
 </div>
 
@@ -138,14 +153,14 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
     <button class="btn alt" onclick="document.getElementById('how').scrollIntoView()">See how it works</button>
    </div>
    <div class="stats4">
-    <div><b>4</b><span>Content tools</span></div>
+    <div><b>8</b><span>Content tools</span></div>
     <div><b>4</b><span>Platforms</span></div>
     <div><b>3</b><span>Languages</span></div>
     <div><b>4</b><span>Tones of voice</span></div>
    </div>
   </section>
 
-  <h2 class="sec">Four tools, one workspace</h2>
+  <h2 class="sec">Eight tools, one workspace</h2>
   <p class="secsub">Pick what you need today. Everything is in the sidebar.</p>
   <div class="grid" id="homeTools"></div>
 
@@ -172,7 +187,7 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
   <p class="secsub">ViralPost AI is free while we are in beta.</p>
   <div class="plans">
    <div class="card price"><h3>Free</h3><div class="tagl">Available now</div>
-    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 4 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
+    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
     <button class="btn" onclick="go('gen','caption')">Start free</button></div>
    <div class="card price pro"><h3>Pro</h3><div class="tagl">Coming soon</div>
     <ul><li><svg class="ic"><use href="#i-check"/></svg><span>Higher daily limits</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Brand profile for your business</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History on all your devices</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>More image styles</span></li></ul>
@@ -211,8 +226,9 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
  <div class="view" id="v-gen">
   <h1 id="gTitle">Caption Generator</h1>
   <p class="sub" id="gDesc"></p>
+  <p class="sub" id="brandNote" style="margin-top:-12px;font-size:14px"></p>
   <div class="card">
-   <label for="topic">Your topic or idea</label>
+   <label for="topic" id="topicLbl">Your topic or idea</label>
    <textarea id="topic" placeholder="Example: morning workout, my new cafe, learning English..."></textarea>
    <div class="row3">
     <div><label for="platform">Platform</label>
@@ -231,7 +247,7 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
   </div>
   <div class="card res" id="resCard" style="display:none">
    <div class="rh"><b>Generated Result</b>
-    <div class="btns"><button class="btn sm" onclick="copyOut()"><svg class="ic"><use href="#i-copy"/></svg>Copy</button><button class="btn sm alt" onclick="saveOut()"><svg class="ic"><use href="#i-save"/></svg>Save</button><button class="btn sm" onclick="openImg()"><svg class="ic"><use href="#i-image"/></svg>Make Image</button></div>
+    <div class="btns"><button class="btn sm" onclick="copyOut()"><svg class="ic"><use href="#i-copy"/></svg>Copy</button><button class="btn sm alt" onclick="saveOut()"><svg class="ic"><use href="#i-save"/></svg>Save</button><button class="btn sm" id="imgBtn" onclick="openImg()"><svg class="ic"><use href="#i-image"/></svg>Make Image</button></div>
    </div>
    <div class="load" id="load"><div class="spin"></div>AI is crafting your content...</div>
    <div class="out" id="out"></div>
@@ -249,6 +265,18 @@ details p{color:var(--mu);margin-top:10px;line-height:1.6;font-size:14px}
   </div>
  </div>
 
+ <div class="view" id="v-brand">
+  <h1>Brand Profile</h1>
+  <p class="sub">Tell ViralPost AI about your business once, and it will use this in everything it writes. It is saved only in your browser, and it is sent to the AI when you generate content.</p>
+  <div class="card">
+   <div style="margin-bottom:14px"><label for="bName">Brand or business name</label><input class="in" id="bName" maxlength="80" placeholder="Example: Sweet Crumbs Bakery"></div>
+   <div style="margin-bottom:14px"><label for="bWhat">What do you do or sell?</label><input class="in" id="bWhat" maxlength="120" placeholder="Example: custom cakes and cupcakes in Lahore"></div>
+   <div style="margin-bottom:14px"><label for="bAud">Who do you want to reach?</label><input class="in" id="bAud" maxlength="120" placeholder="Example: young families and event planners"></div>
+   <div style="margin-bottom:14px"><label for="bStyle">How should your brand sound?</label><input class="in" id="bStyle" maxlength="120" placeholder="Example: warm, friendly and a little playful"></div>
+   <label class="chk"><input type="checkbox" id="bOn" checked> Use my brand profile when generating</label>
+   <div class="btns"><button class="btn" onclick="saveBrand()"><svg class="ic"><use href="#i-save"/></svg>Save profile</button><button class="btn alt" onclick="clearBrand()"><svg class="ic"><use href="#i-trash"/></svg>Clear profile</button></div>
+  </div>
+ </div>
  <div class="view" id="v-hist">
   <h1>History &amp; Saved</h1>
   <p class="sub">Your recent generations and saved favorites. Stored only in this browser.</p>
@@ -266,7 +294,11 @@ var TOOLS={
  caption:{n:'Caption Generator',i:'caption',d:'Write scroll-stopping captions with the right tone and call to action.'},
  hashtag:{n:'Hashtag Generator',i:'hashtag',d:'Get a mix of topic, platform and trending hashtags.'},
  hook:{n:'Viral Hook Generator',i:'hook',d:'Grab attention in the first 3 seconds with powerful hooks.'},
- script:{n:'Video Script Generator',i:'script',d:'Get a ready-to-record script with hook, body and call to action.'}
+ script:{n:'Video Script Generator',i:'script',d:'Get a ready-to-record script with hook, body and call to action.'},
+ bio:{n:'Bio Generator',i:'bio',d:'Write a clear, catchy profile bio for Instagram, TikTok, YouTube or Facebook.',lab:'Describe yourself or your business',ph:'Example: home bakery in Lahore, custom cakes and cupcakes'},
+ ytitle:{n:'YouTube Title & Description',i:'title',d:'Get 5 click-worthy video titles and a ready-to-use description.',lab:'What is your video about?',ph:'Example: how to start a small online shop'},
+ calendar:{n:'7-Day Content Calendar',i:'calendar',d:'Plan a full week of posts with ideas, formats and hooks.',lab:'Your niche or topic',ph:'Example: fitness tips for busy mothers'},
+ reply:{n:'Comment Reply Generator',i:'reply',d:'Write friendly, on-brand replies to comments and messages.',lab:'Paste the comment you want to reply to',ph:'Example: Is this available in Karachi and how much is it?'}
 };
 var OPEN={
  en:{Professional:['Insight worth sharing:','A professional perspective:'],Funny:['Okay but seriously \uD83D\uDE02','Plot twist:'],Motivational:['Your journey starts today \uD83D\uDCAA','Believe in yourself:'],Educational:['Did you know? \uD83D\uDCDA','Quick lesson:']},
@@ -358,6 +390,29 @@ function make(tool,o){
 function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
 function hideMsg(){$('msg').style.display='none';}
 
+/* ===== Brand profile + AI-only tools ===== */
+var NEWT={bio:1,ytitle:1,calendar:1,reply:1};
+function getBrand(){var b={};try{b=JSON.parse(localStorage.getItem('vp_brand'))||{};}catch(e){}return b;}
+function loadBrand(){var b=getBrand();$('bName').value=b.name||'';$('bWhat').value=b.what||'';$('bAud').value=b.aud||'';$('bStyle').value=b.style||'';$('bOn').checked=b.on!==false;}
+function saveBrand(){
+ var t=function(id){return $(id).value.replace(/^\s+|\s+$/g,'');};
+ var b={name:t('bName'),what:t('bWhat'),aud:t('bAud'),style:t('bStyle'),on:$('bOn').checked};
+ try{localStorage.setItem('vp_brand',JSON.stringify(b));toast('Brand profile saved');}catch(e){toast('Browser storage is not available');}
+}
+function clearBrand(){try{localStorage.removeItem('vp_brand');}catch(e){}loadBrand();toast('Brand profile cleared');}
+function updBrandNote(){
+ var b=getBrand(),el=$('brandNote');
+ if(b.on!==false&&(b.name||b.what||b.aud||b.style)){
+  el.innerHTML='Brand profile is on'+(b.name?': <b>'+esc(b.name)+'</b>':'')+' &middot; <a class="lnk" onclick="go(\'brand\')">edit</a>';
+ }else{
+  el.innerHTML='Tip: add a <a class="lnk" onclick="go(\'brand\')">brand profile</a> so every result sounds like your business.';
+ }
+}
+function failGen(){
+ lastOut='';
+ $('load').style.display='none';$('resCard').style.display='none';
+ showMsg('The AI service could not be reached right now. Please try again in a moment.');
+}
 /* ===== Version 2: real AI through /api/generate (falls back to templates) ===== */
 function finishGen(text,o,isAI){
  lastOut=text;
@@ -379,6 +434,8 @@ function generate(isRegen){
  if(!topic){showMsg('Please type your topic or idea first, then press Generate.');$('topic').focus();return;}
  if(isRegen&&!lastIn){showMsg('Nothing to regenerate yet. Press Generate first.');return;}
  var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
+ var br=getBrand();
+ if(br.on!==false&&(br.name||br.what||br.aud||br.style)){o.brand={name:br.name||'',what:br.what||'',aud:br.aud||'',style:br.style||''};}
  lastIn=o;
  $('resCard').style.display='block';$('imgCard').style.display='none';
  $('out').style.display='none';
@@ -393,7 +450,7 @@ function generate(isRegen){
   });
  })
  .then(function(text){clearTimeout(tm);finishGen(text,o,true);})
- .catch(function(){clearTimeout(tm);finishGen(make(o.tool,o),o,false);});
+ .catch(function(){clearTimeout(tm);if(NEWT[o.tool]){failGen();return;}finishGen(make(o.tool,o),o,false);});
 }
 /* ===== end Version 2 ===== */
 
@@ -580,17 +637,22 @@ function renderDash(){
 }
 
 function go(v,tool){
- var views=['home','dash','gen','hist'],i;
+ var views=['home','dash','gen','hist','brand'],i;
  for(i=0;i<views.length;i++)$('v-'+views[i]).className='view'+(views[i]===v?' on':'');
  var key=v;
  if(v==='gen'){
   cur=tool||cur;key=cur;
   $('gTitle').innerHTML=ico(TOOLS[cur].i,'big')+TOOLS[cur].n;
   $('gDesc').textContent=TOOLS[cur].d;
+  $('topicLbl').textContent=TOOLS[cur].lab||'Your topic or idea';
+  $('topic').placeholder=TOOLS[cur].ph||'Example: morning workout, my new cafe, learning English...';
+  $('imgBtn').style.display=(cur==='calendar'||cur==='reply')?'none':'';
+  updBrandNote();
   $('resCard').style.display='none';$('imgCard').style.display='none';lastOut='';lastIn=null;hideMsg();
  }
  if(v==='dash')renderDash();
  if(v==='hist')renderHist();
+ if(v==='brand')loadBrand();
  var navs=document.getElementsByClassName('nav');
  for(i=0;i<navs.length;i++)navs[i].className='nav'+(navs[i].getAttribute('data-k')===key?' on':'');
  $('side').classList.remove('open');
