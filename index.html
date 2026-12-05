@@ -273,15 +273,17 @@ function generate(isRegen){
  $('resCard').style.display='block';$('imgCard').style.display='none';
  $('out').style.display='none';
  $('load').style.display='block';
- fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+ var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort();},25000);
+ fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:ctl?ctl.signal:undefined})
  .then(function(r){
   return r.json().then(function(d){
    if(!r.ok||!d.text)throw new Error(d.error||'Server error');
    return d.text;
   });
  })
- .then(function(text){finishGen(text,o,true);})
- .catch(function(){finishGen(make(o.tool,o),o,false);});
+ .then(function(text){clearTimeout(tm);finishGen(text,o,true);})
+ .catch(function(){clearTimeout(tm);finishGen(make(o.tool,o),o,false);});
 }
 /* ===== end Version 2 ===== */
 
