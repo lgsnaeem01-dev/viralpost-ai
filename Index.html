@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViralPost AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a1128;--card:#111a3a;--card2:#16214a;--line:#24325f;--tx:#e8ecff;--mu:#93a0cf;--g:linear-gradient(135deg,#7c3aed,#2563eb)}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+button,select,textarea{font-family:inherit;font-size:14px}
+.side{position:fixed;left:0;top:0;bottom:0;width:236px;background:#080e22;border-right:1px solid var(--line);padding:20px 14px;overflow-y:auto;z-index:20;transition:transform .25s}
+.brand{font-size:21px;font-weight:800;padding:4px 10px 18px;cursor:pointer}
+.brand span,.grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mu);padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;font-weight:600}
+.nav:hover{background:var(--card);color:var(--tx)}
+.nav.on{background:var(--g);color:#fff}
+.main{margin-left:236px;padding:28px 34px;max-width:1100px}
+.menu{display:none;position:fixed;top:10px;left:10px;z-index:30;background:var(--g);color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:18px;cursor:pointer}
+.view{display:none}.view.on{display:block}
+h1{font-size:28px;margin-bottom:6px}h2{font-size:18px;margin:22px 0 12px}
+.sub{color:var(--mu);margin-bottom:22px;line-height:1.5}
+.hero{text-align:center;padding:50px 10px 30px}
+.hero h1{font-size:46px;margin-bottom:12px}
+.hero p{color:var(--mu);font-size:17px;max-width:560px;margin:0 auto 26px;line-height:1.6}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px);opacity:.92}
+.btn.alt{background:var(--card2);border:1px solid var(--line)}
+.btn.sm{padding:7px 13px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.tool{cursor:pointer;transition:transform .2s,border-color .2s}
+.tool:hover{transform:translateY(-4px);border-color:#7c3aed}
+.tool .ic{font-size:30px;margin-bottom:10px}.tool h3{margin-bottom:6px;font-size:16px}
+.tool p{color:var(--mu);font-size:13px;line-height:1.5}
+.stat b{display:block;font-size:30px}.stat span{color:var(--mu);font-size:13px}
+label{display:block;font-size:13px;color:var(--mu);margin:0 0 6px;font-weight:600}
+textarea,select{width:100%;background:#0b1330;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}
+textarea{resize:vertical;min-height:90px}
+textarea:focus,select:focus{border-color:#7c3aed}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:14px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.msg{display:none;margin-top:14px;padding:11px 14px;border-radius:10px;background:#3b1d3f;border:1px solid #a3328f;color:#ffb8ee}
+.res{margin-top:20px}
+.rh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.out{white-space:pre-wrap;line-height:1.75;background:#0b1330;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:60px}
+.load{display:none;text-align:center;padding:26px;color:var(--mu)}
+.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:#7c3aed;border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.tag{display:inline-block;font-size:11px;background:var(--g);color:#fff;border-radius:20px;padding:2px 10px;margin-right:6px;font-weight:700}
+.meta{color:var(--mu);font-size:12px;margin:6px 0}
+.prev{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.ia{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--mu);padding:14px 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:11px 22px;border-radius:30px;font-weight:700;display:none;z-index:50}
+@media(max-width:800px){.side{transform:translateX(-100%)}.side.open{transform:none}.menu{display:block}.main{margin-left:0;padding:62px 16px 24px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<button class="menu" onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button>
+<div class="side" id="side">
+ <div class="brand" onclick="go('home')">&#9889; <span>ViralPost AI</span></div>
+ <button class="nav" data-k="home" onclick="go('home')">&#127968; Home</button>
+ <button class="nav" data-k="dash" onclick="go('dash')">&#128202; Dashboard</button>
+ <button class="nav" data-k="caption" onclick="go('gen','caption')">&#9997;&#65039; Caption Generator</button>
+ <button class="nav" data-k="hashtag" onclick="go('gen','hashtag')">&#35;&#65039;&#8419; Hashtag Generator</button>
+ <button class="nav" data-k="hook" onclick="go('gen','hook')">&#127907; Viral Hooks</button>
+ <button class="nav" data-k="script" onclick="go('gen','script')">&#127916; Video Script</button>
+ <button class="nav" data-k="hist" onclick="go('hist')">&#128190; History &amp; Saved</button>
+</div>
+
+<div class="main">
+ <div class="view" id="v-home">
+  <div class="hero">
+   <h1>Create <span class="grad">Viral Content</span><br>in Seconds</h1>
+   <p>ViralPost AI helps you write captions, hashtags, hooks and video scripts for Instagram, TikTok, YouTube and Facebook in English, Urdu and Hindi.</p>
+   <div class="btns" style="justify-content:center">
+    <button class="btn" onclick="go('gen','caption')">Start Creating</button>
+    <button class="btn alt" onclick="go('dash')">Open Dashboard</button>
+   </div>
+  </div>
+  <div class="grid" id="homeTools"></div>
+ </div>
+
+ <div class="view" id="v-dash">
+  <h1>Welcome back, <span class="grad">Creator</span> &#128075;</h1>
+  <p class="sub">Pick a tool below and make your next post go viral.</p>
+  <div class="grid">
+   <div class="card stat"><b id="sCount">0</b><span>Total generations</span></div>
+   <div class="card stat"><b id="sSaved">0</b><span>Saved items</span></div>
+   <div class="card stat"><b id="sHist">0</b><span>In recent history</span></div>
+  </div>
+  <h2>Your Tools</h2>
+  <div class="grid" id="dashTools"></div>
+  <h2>Recent Content</h2>
+  <div id="dashRecent"></div>
+ </div>
+
+ <div class="view" id="v-gen">
+  <h1 id="gTitle">Caption Generator</h1>
+  <p class="sub" id="gDesc"></p>
+  <div class="card">
+   <label for="topic">Your topic or idea</label>
+   <textarea id="topic" placeholder="Example: morning workout, my new cafe, learning English..."></textarea>
+   <div class="row3">
+    <div><label for="platform">Platform</label>
+     <select id="platform"><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option></select></div>
+    <div><label for="lang">Language</label>
+     <select id="lang"><option value="en">English</option><option value="ur">Urdu</option><option value="hi">Hindi</option></select></div>
+    <div><label for="tone">Tone</label>
+     <select id="tone"><option>Professional</option><option>Funny</option><option>Motivational</option><option>Educational</option></select></div>
+   </div>
+   <div class="btns">
+    <button class="btn" onclick="generate(false)">&#10024; Generate</button>
+    <button class="btn alt" onclick="generate(true)">&#128260; Regenerate</button>
+    <button class="btn alt" onclick="clearAll()">&#128465; Clear</button>
+   </div>
+   <div class="msg" id="msg"></div>
+  </div>
+  <div class="card res" id="resCard" style="display:none">
+   <div class="rh"><b>Generated Result</b>
+    <div class="btns"><button class="btn sm" onclick="copyOut()">&#128203; Copy</button><button class="btn sm alt" onclick="saveOut()">&#128190; Save</button></div>
+   </div>
+   <div class="load" id="load"><div class="spin"></div>AI is crafting your content...</div>
+   <div class="out" id="out"></div>
+  </div>
+ </div>
+
+ <div class="view" id="v-hist">
+  <h1>History &amp; Saved</h1>
+  <p class="sub">Your recent generations and saved favorites. Stored only in this browser.</p>
+  <h2>&#128190; Saved Content</h2>
+  <div id="savedList"></div>
+  <div class="rh"><h2 style="margin:22px 0 12px">&#128337; Recent History</h2>
+   <button class="btn sm alt" onclick="clearHist()">Clear History</button></div>
+  <div id="histList"></div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+var TOOLS={
+ caption:{n:'Caption Generator',i:'\u270D\uFE0F',d:'Write scroll-stopping captions with the right tone and call to action.'},
+ hashtag:{n:'Hashtag Generator',i:'#\uFE0F\u20E3',d:'Get a mix of topic, platform and trending hashtags.'},
+ hook:{n:'Viral Hook Generator',i:'\uD83C\uDFA3',d:'Grab attention in the first 3 seconds with powerful hooks.'},
+ script:{n:'Video Script Generator',i:'\uD83C\uDFAC',d:'Get a ready-to-record script with hook, body and call to action.'}
+};
+var OPEN={
+ en:{Professional:['Insight worth sharing:','A professional perspective:'],Funny:['Okay but seriously \uD83D\uDE02','Plot twist:'],Motivational:['Your journey starts today \uD83D\uDCAA','Believe in yourself:'],Educational:['Did you know? \uD83D\uDCDA','Quick lesson:']},
+ ur:{Professional:['\u0642\u0627\u0628\u0644\u0650 \u063A\u0648\u0631 \u0628\u0627\u062A:','\u0627\u06CC\u06A9 \u067E\u06CC\u0634\u06C1 \u0648\u0631\u0627\u0646\u06C1 \u0646\u0642\u0637\u06C1 \u0646\u0638\u0631:'],Funny:['\u0648\u06CC\u0633\u06D2 \u0645\u0630\u0627\u0642 \u0627\u06CC\u06A9 \u0637\u0631\u0641 \uD83D\uDE02','\u06A9\u06C1\u0627\u0646\u06CC \u0645\u06CC\u06BA \u0679\u0648\u0626\u0633\u0679:'],Motivational:['\u0622\u067E \u06A9\u0627 \u0633\u0641\u0631 \u0622\u062C \u0633\u06D2 \u0634\u0631\u0648\u0639 \u06C1\u0648\u062A\u0627 \u06C1\u06D2 \uD83D\uDCAA','\u062E\u0648\u062F \u067E\u0631 \u06CC\u0642\u06CC\u0646 \u0631\u06A9\u06BE\u06CC\u06BA:'],Educational:['\u06A9\u06CC\u0627 \u0622\u067E \u062C\u0627\u0646\u062A\u06D2 \u06C1\u06CC\u06BA\u061F \uD83D\uDCDA','\u0645\u062E\u062A\u0635\u0631 \u0633\u0628\u0642:']},
+ hi:{Professional:['\u0938\u094B\u091A\u0928\u0947 \u0932\u093E\u092F\u0915 \u092C\u093E\u0924:','\u090F\u0915 \u092A\u0947\u0936\u0947\u0935\u0930 \u0928\u095B\u0930\u093F\u092F\u093E:'],Funny:['\u0935\u0948\u0938\u0947 \u092E\u095B\u093E\u0915 \u0905\u0932\u0917, \uD83D\uDE02','\u0915\u0939\u093E\u0928\u0940 \u092E\u0947\u0902 \u091F\u094D\u0935\u093F\u0938\u094D\u091F:'],Motivational:['\u0906\u092A\u0915\u093E \u0938\u092B\u093C\u0930 \u0906\u091C \u0938\u0947 \u0936\u0941\u0930\u0942 \u0939\u094B\u0924\u093E \u0939\u0948 \uD83D\uDCAA','\u0916\u093C\u0941\u0926 \u092A\u0930 \u092F\u0915\u0940\u0928 \u0930\u0916\u093F\u090F:'],Educational:['\u0915\u094D\u092F\u093E \u0906\u092A \u091C\u093E\u0928\u0924\u0947 \u0939\u0948\u0902? \uD83D\uDCDA','\u091B\u094B\u091F\u093E \u0938\u093E \u0938\u092C\u0915:']}
+};
+var CLOSE={
+ en:{Professional:['Quality and consistency always win.',"Let's build something meaningful together."],Funny:['No refunds on the laughs \uD83D\uDE04','You\'re welcome, internet \uD83D\uDE0E'],Motivational:['Keep going. You\'ve got this! \uD83D\uDD25','Dream big, start now. \u2728'],Educational:['Save this so you can learn it later. \uD83E\uDDE0','Learn something new every day.']},
+ ur:{Professional:['\u0645\u0639\u06CC\u0627\u0631 \u0627\u0648\u0631 \u0645\u0633\u062A\u0642\u0644 \u0645\u0632\u0627\u062C\u06CC \u06C1\u0645\u06CC\u0634\u06C1 \u062C\u06CC\u062A\u062A\u06D2 \u06C1\u06CC\u06BA\u06D4','\u0622\u0626\u06CC\u06D2 \u0645\u0644 \u06A9\u0631 \u06A9\u0686\u06BE \u0628\u0627\u0645\u0639\u0646\u06CC \u0628\u0646\u0627\u0626\u06CC\u06BA\u06D4'],Funny:['\u06C1\u0646\u0633\u06CC \u06A9\u06CC \u06A9\u0648\u0626\u06CC \u0648\u0627\u067E\u0633\u06CC \u0646\u06C1\u06CC\u06BA \uD83D\uDE04','\u0622\u067E \u06A9\u0627 \u0634\u06A9\u0631\u06CC\u06C1 \u0646\u06C1\u06CC\u06BA \u0686\u0627\u06C1\u06CC\u06D2 \uD83D\uDE0E'],Motivational:['\u0686\u0644\u062A\u06D2 \u0631\u06C1\u06CC\u06BA\u060C \u0622\u067E \u06A9\u0631 \u0633\u06A9\u062A\u06D2 \u06C1\u06CC\u06BA! \uD83D\uDD25','\u0628\u0691\u06D2 \u062E\u0648\u0627\u0628 \u062F\u06CC\u06A9\u06BE\u06CC\u06BA\u060C \u0622\u062C \u0634\u0631\u0648\u0639 \u06A9\u0631\u06CC\u06BA\u06D4 \u2728'],Educational:['\u0627\u0633\u06D2 \u0633\u06CC\u0648 \u06A9\u0631\u06CC\u06BA \u062A\u0627\u06A9\u06C1 \u0628\u0639\u062F \u0645\u06CC\u06BA \u0633\u06CC\u06A9\u06BE \u0633\u06A9\u06CC\u06BA\u06D4 \uD83E\uDDE0','\u0631\u0648\u0632\u0627\u0646\u06C1 \u06A9\u0686\u06BE \u0646\u06CC\u0627 \u0633\u06CC\u06A9\u06BE\u06CC\u06BA\u06D4']},
+ hi:{Professional:['\u0915\u094D\u0935\u093E\u0932\u093F\u091F\u0940 \u0914\u0930 \u0928\u093F\u0930\u0902\u0924\u0930\u0924\u093E \u0939\u092E\u0947\u0936\u093E \u091C\u0940\u0924\u0924\u0940 \u0939\u0948\u0964','\u0906\u0907\u090F \u092E\u093F\u0932\u0915\u0930 \u0915\u0941\u091B \u0938\u093E\u0930\u094D\u0925\u0915 \u092C\u0928\u093E\u090F\u0902\u0964'],Funny:['\u0939\u0901\u0938\u0940 \u0915\u0940 \u0915\u094B\u0908 \u0935\u093E\u092A\u0938\u0940 \u0928\u0939\u0940\u0902 \uD83D\uDE04','\u0936\u0941\u0915\u094D\u0930\u093F\u092F\u093E \u0915\u0939\u0928\u0947 \u0915\u0940 \u095B\u0930\u0942\u0930\u0924 \u0928\u0939\u0940\u0902 \uD83D\uDE0E'],Motivational:['\u091A\u0932\u0924\u0947 \u0930\u0939\u093F\u090F, \u0906\u092A \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902! \uD83D\uDD25','\u092C\u095C\u0947 \u0938\u092A\u0928\u0947 \u0926\u0947\u0916\u093F\u090F, \u0906\u091C \u0936\u0941\u0930\u0942 \u0915\u0940\u091C\u093F\u090F\u0964 \u2728'],Educational:['\u0907\u0938\u0947 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902 \u0924\u093E\u0915\u093F \u092C\u093E\u0926 \u092E\u0947\u0902 \u0938\u0940\u0916 \u0938\u0915\u0947\u0902\u0964 \uD83E\uDDE0','\u0930\u094B\u095B \u0915\u0941\u091B \u0928\u092F\u093E \u0938\u0940\u0916\u093F\u090F\u0964']}
+};
+var BODY={
+ en:['Everything you need to know about {t} in one post.','{t} changed the way I think \u2014 and it can change yours too.','Here is the truth about {t} nobody tells you.','Small steps in {t} lead to big results.'],
+ ur:['{t} \u06A9\u06D2 \u0628\u0627\u0631\u06D2 \u0645\u06CC\u06BA \u0648\u06C1 \u0633\u0628 \u06A9\u0686\u06BE \u062C\u0648 \u0622\u067E \u06A9\u0648 \u062C\u0627\u0646\u0646\u0627 \u0686\u0627\u06C1\u06CC\u06D2\u06D4','{t} \u0646\u06D2 \u0645\u06CC\u0631\u06CC \u0633\u0648\u0686 \u0628\u062F\u0644 \u062F\u06CC\u060C \u0627\u0648\u0631 \u0622\u067E \u06A9\u06CC \u0628\u06BE\u06CC \u0628\u062F\u0644 \u0633\u06A9\u062A\u0627 \u06C1\u06D2\u06D4','{t} \u06A9\u06CC \u0648\u06C1 \u062D\u0642\u06CC\u0642\u062A \u062C\u0648 \u06A9\u0648\u0626\u06CC \u0646\u06C1\u06CC\u06BA \u0628\u062A\u0627\u062A\u0627\u06D4','{t} \u0645\u06CC\u06BA \u0686\u06BE\u0648\u0679\u06D2 \u0642\u062F\u0645 \u0628\u0691\u06D2 \u0646\u062A\u0627\u0626\u062C \u062F\u06CC\u062A\u06D2 \u06C1\u06CC\u06BA\u06D4'],
+ hi:['{t} \u0915\u0947 \u092C\u093E\u0930\u0947 \u092E\u0947\u0902 \u0935\u094B \u0938\u092C \u0915\u0941\u091B \u091C\u094B \u0906\u092A\u0915\u094B \u091C\u093E\u0928\u0928\u093E \u091A\u093E\u0939\u093F\u090F\u0964','{t} \u0928\u0947 \u092E\u0947\u0930\u0940 \u0938\u094B\u091A \u092C\u0926\u0932 \u0926\u0940, \u0914\u0930 \u0906\u092A\u0915\u0940 \u092D\u0940 \u092C\u0926\u0932 \u0938\u0915\u0924\u093E \u0939\u0948\u0964','{t} \u0915\u0940 \u0935\u094B \u0938\u091A\u094D\u091A\u093E\u0908 \u091C\u094B \u0915\u094B\u0908 \u0928\u0939\u0940\u0902 \u092C\u0924\u093E\u0924\u093E\u0964','{t} \u092E\u0947\u0902 \u091B\u094B\u091F\u0947 \u0915\u0926\u092E \u092C\u095C\u0947 \u0928\u0924\u0940\u091C\u0947 \u0926\u0947\u0924\u0947 \u0939\u0948\u0902\u0964']
+};
+var HOOKS={
+ en:['Stop scrolling! This {t} secret will surprise you.','I wish I knew this about {t} sooner.','3 mistakes everyone makes with {t}.','Nobody talks about this side of {t}...','If you care about {t}, watch this first.',"Here's how I mastered {t} in 30 days."],
+ ur:['\u0631\u06A9\u06CC\u06BA! {t} \u06A9\u0627 \u06CC\u06C1 \u0631\u0627\u0632 \u0622\u067E \u06A9\u0648 \u062D\u06CC\u0631\u0627\u0646 \u06A9\u0631 \u062F\u06D2 \u06AF\u0627\u06D4','\u06A9\u0627\u0634 \u0645\u062C\u06BE\u06D2 {t} \u06A9\u06D2 \u0628\u0627\u0631\u06D2 \u0645\u06CC\u06BA \u06CC\u06C1 \u067E\u06C1\u0644\u06D2 \u067E\u062A\u0627 \u06C1\u0648\u062A\u0627\u06D4','{t} \u0645\u06CC\u06BA \u06C1\u0631 \u06A9\u0648\u0626\u06CC \u06CC\u06C1 3 \u063A\u0644\u0637\u06CC\u0627\u06BA \u06A9\u0631\u062A\u0627 \u06C1\u06D2\u06D4','{t} \u06A9\u06D2 \u0627\u0633 \u067E\u06C1\u0644\u0648 \u067E\u0631 \u06A9\u0648\u0626\u06CC \u0628\u0627\u062A \u0646\u06C1\u06CC\u06BA \u06A9\u0631\u062A\u0627...','\u0627\u06AF\u0631 \u0622\u067E {t} \u06A9\u06CC \u067E\u0631\u0648\u0627\u06C1 \u06A9\u0631\u062A\u06D2 \u06C1\u06CC\u06BA \u062A\u0648 \u067E\u06C1\u0644\u06D2 \u06CC\u06C1 \u062F\u06CC\u06A9\u06BE\u06CC\u06BA\u06D4','\u0645\u06CC\u06BA \u0646\u06D2 30 \u062F\u0646 \u0645\u06CC\u06BA {t} \u0645\u06CC\u06BA \u0645\u06C1\u0627\u0631\u062A \u06A9\u06CC\u0633\u06D2 \u062D\u0627\u0635\u0644 \u06A9\u06CC\u06D4'],
+ hi:['\u0930\u0941\u0915\u093F\u090F! {t} \u0915\u093E \u092F\u0947 \u0930\u093E\u095B \u0906\u092A\u0915\u094B \u0939\u0948\u0930\u093E\u0928 \u0915\u0930 \u0926\u0947\u0917\u093E\u0964','\u0915\u093E\u0936 \u092E\u0941\u091D\u0947 {t} \u0915\u0947 \u092C\u093E\u0930\u0947 \u092E\u0947\u0902 \u092F\u0947 \u092A\u0939\u0932\u0947 \u092A\u0924\u093E \u0939\u094B\u0924\u093E\u0964','{t} \u092E\u0947\u0902 \u0939\u0930 \u0915\u094B\u0908 \u092F\u0947 3 \u0917\u0932\u0924\u093F\u092F\u093E\u0902 \u0915\u0930\u0924\u093E \u0939\u0948\u0964','{t} \u0915\u0947 \u0907\u0938 \u092A\u0939\u0932\u0942 \u092A\u0930 \u0915\u094B\u0908 \u092C\u093E\u0924 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u093E...','\u0905\u0917\u0930 \u0906\u092A {t} \u0915\u0940 \u092A\u0930\u0935\u093E\u0939 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902 \u0924\u094B \u092A\u0939\u0932\u0947 \u092F\u0947 \u0926\u0947\u0916\u093F\u090F\u0964','\u092E\u0948\u0902\u0928\u0947 30 \u0926\u093F\u0928 \u092E\u0947\u0902 {t} \u092E\u0947\u0902 \u092E\u0939\u093E\u0930\u0924 \u0915\u0948\u0938\u0947 \u0939\u093E\u0938\u093F\u0932 \u0915\u0940\u0964']
+};
+var PTS={
+ en:['Point 1: Start with the basics of {t}.','Point 2: Show one real example or result.','Point 3: Share the one tip that makes the difference.'],
+ ur:['\u0646\u06A9\u062A\u06C1 1: {t} \u06A9\u06CC \u0628\u0646\u06CC\u0627\u062F\u06CC \u0628\u0627\u062A\u0648\u06BA \u0633\u06D2 \u0634\u0631\u0648\u0639 \u06A9\u0631\u06CC\u06BA\u06D4','\u0646\u06A9\u062A\u06C1 2: \u0627\u06CC\u06A9 \u062D\u0642\u06CC\u0642\u06CC \u0645\u062B\u0627\u0644 \u06CC\u0627 \u0646\u062A\u06CC\u062C\u06C1 \u062F\u06A9\u06BE\u0627\u0626\u06CC\u06BA\u06D4','\u0646\u06A9\u062A\u06C1 3: \u0648\u06C1 \u0627\u06CC\u06A9 \u0679\u067E \u0628\u062A\u0627\u0626\u06CC\u06BA \u062C\u0648 \u0641\u0631\u0642 \u067E\u06CC\u062F\u0627 \u06A9\u0631\u06D2\u06D4'],
+ hi:['\u092A\u0949\u0907\u0902\u091F 1: {t} \u0915\u0940 \u092C\u0941\u0928\u093F\u092F\u093E\u0926\u0940 \u092C\u093E\u0924\u094B\u0902 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902\u0964','\u092A\u0949\u0907\u0902\u091F 2: \u090F\u0915 \u0905\u0938\u0932\u0940 \u0909\u0926\u093E\u0939\u0930\u0923 \u092F\u093E \u0928\u0924\u0940\u091C\u093E \u0926\u093F\u0916\u093E\u0907\u090F\u0964','\u092A\u0949\u0907\u0902\u091F 3: \u0935\u094B \u090F\u0915 \u091F\u093F\u092A \u092C\u0924\u093E\u0907\u090F \u091C\u094B \u092B\u093C\u0930\u094D\u0915 \u092A\u0948\u0926\u093E \u0915\u0930\u0947\u0964']
+};
+var CTA={
+ en:{Instagram:'Follow for more & save this post!',TikTok:'Follow for part 2!',YouTube:'Like, subscribe and hit the bell!',Facebook:'Share with someone who needs this!'},
+ ur:{Instagram:'\u0645\u0632\u06CC\u062F \u06A9\u06D2 \u0644\u06CC\u06D2 \u0641\u0627\u0644\u0648 \u06A9\u0631\u06CC\u06BA \u0627\u0648\u0631 \u067E\u0648\u0633\u0679 \u0633\u06CC\u0648 \u06A9\u0631\u06CC\u06BA!',TikTok:'\u067E\u0627\u0631\u0679 2 \u06A9\u06D2 \u0644\u06CC\u06D2 \u0641\u0627\u0644\u0648 \u06A9\u0631\u06CC\u06BA!',YouTube:'\u0644\u0627\u0626\u06A9 \u06A9\u0631\u06CC\u06BA\u060C \u0633\u0628\u0633\u06A9\u0631\u0627\u0626\u0628 \u06A9\u0631\u06CC\u06BA \u0627\u0648\u0631 \u0628\u06CC\u0644 \u0622\u0626\u06CC\u06A9\u0646 \u062F\u0628\u0627\u0626\u06CC\u06BA!',Facebook:'\u0627\u0633\u06D2 \u0627\u0633 \u0634\u062E\u0635 \u06A9\u06D2 \u0633\u0627\u062A\u06BE \u0634\u06CC\u0626\u0631 \u06A9\u0631\u06CC\u06BA \u062C\u0633\u06D2 \u0627\u0633 \u06A9\u06CC \u0636\u0631\u0648\u0631\u062A \u06C1\u06D2!'},
+ hi:{Instagram:'\u0914\u0930 \u0915\u0947 \u0932\u093F\u090F \u092B\u0949\u0932\u094B \u0915\u0930\u0947\u0902 \u0914\u0930 \u092A\u094B\u0938\u094D\u091F \u0938\u0947\u0935 \u0915\u0930\u0947\u0902!',TikTok:'\u092A\u093E\u0930\u094D\u091F 2 \u0915\u0947 \u0932\u093F\u090F \u092B\u0949\u0932\u094B \u0915\u0930\u0947\u0902!',YouTube:'\u0932\u093E\u0907\u0915 \u0915\u0930\u0947\u0902, \u0938\u092C\u094D\u0938\u0915\u094D\u0930\u093E\u0907\u092C \u0915\u0930\u0947\u0902 \u0914\u0930 \u092C\u0947\u0932 \u0906\u0907\u0915\u0928 \u0926\u092C\u093E\u090F\u0902!',Facebook:'\u0907\u0938\u0947 \u0909\u0938 \u0907\u0902\u0938\u093E\u0928 \u0915\u0947 \u0938\u093E\u0925 \u0936\u0947\u092F\u0930 \u0915\u0930\u0947\u0902 \u091C\u093F\u0938\u0947 \u0907\u0938\u0915\u0940 \u095B\u0930\u0942\u0930\u0924 \u0939\u0948!'}
+};
+var EMO={Instagram:['\uD83D\uDCF8','\u2764\uFE0F','\u2728'],TikTok:['\uD83C\uDFB5','\uD83D\uDD25','\uD83D\uDE80'],YouTube:['\uD83C\uDFA5','\uD83D\uDD14','\uD83D\uDC4D'],Facebook:['\uD83D\uDC4D','\uD83D\uDC8C','\uD83C\uDF1F']};
+var PTAGS={Instagram:['#instagood','#reels','#explorepage','#instadaily'],TikTok:['#fyp','#foryou','#tiktokviral','#trending'],YouTube:['#youtube','#shorts','#subscribe','#youtuber'],Facebook:['#facebookreels','#viral','#follow','#sharethis']};
+var TTAGS={Professional:['#business','#professional'],Funny:['#funny','#memes'],Motivational:['#motivation','#mindset'],Educational:['#education','#knowledge']};
+var LTAGS={en:['#english'],ur:['#urdu','#pakistan'],hi:['#hindi','#india']};
+var GEN=['#viral','#trending','#growth','#contentcreator','#socialmedia','#success','#learn','#love'];
+var DUR={Instagram:'Reel, about 30 seconds',TikTok:'about 20 seconds',YouTube:'Short / Video, about 60 seconds',Facebook:'Reel, about 45 seconds'};
+
+var cur='caption', lastIn=null, lastOut='';
+
+function $(i){return document.getElementById(i);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fill(s,t){return s.split('{t}').join(t);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return [];}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('Browser storage is not available');}}
+function getCount(){try{return parseInt(localStorage.getItem('vp_count'),10)||0;}catch(e){return 0;}}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},1800);}
+
+function makeCaption(o){
+ var out=[],b=shuffle(BODY[o.lang]);
+ for(var i=0;i<3;i++){
+  out.push('Option '+(i+1)+'\n'+pick(OPEN[o.lang][o.tone])+' '+fill(b[i],o.topic)+'\n'+pick(CLOSE[o.lang][o.tone])+'\n'+CTA[o.lang][o.platform]+' '+pick(EMO[o.platform]));
+ }
+ return out.join('\n\n');
+}
+function makeHashtags(o){
+ var words=o.topic.split(/\s+/),tags=[],i,w;
+ for(i=0;i<words.length;i++){w=words[i].replace(/[^\w\u0600-\u06FF\u0900-\u097F]/g,'');if(w.length>1)tags.push('#'+w.toLowerCase());}
+ var joined=o.topic.replace(/[^\w\u0600-\u06FF\u0900-\u097F]/g,'').toLowerCase();
+ if(joined.length>1){tags.push('#'+joined);tags.push('#'+joined+'tips');}
+ tags=tags.concat(PTAGS[o.platform],TTAGS[o.tone],LTAGS[o.lang],shuffle(GEN));
+ var seen={},res=[];
+ for(i=0;i<tags.length;i++){if(!seen[tags[i]]){seen[tags[i]]=1;res.push(tags[i]);}}
+ return res.slice(0,20).join(' ');
+}
+function makeHooks(o){
+ var h=shuffle(HOOKS[o.lang]).slice(0,5),out=[];
+ for(var i=0;i<h.length;i++)out.push((i+1)+'. '+fill(h[i],o.topic));
+ return out.join('\n\n');
+}
+function makeScript(o){
+ var pts=PTS[o.lang],body=[];
+ for(var i=0;i<pts.length;i++)body.push(fill(pts[i],o.topic));
+ return '\uD83C\uDFAC VIDEO SCRIPT \u2014 '+o.platform+' ('+DUR[o.platform]+')\nTopic: '+o.topic+' | Tone: '+o.tone+'\n\n'+
+  '[HOOK \u2022 0-3 sec]\n'+fill(pick(HOOKS[o.lang]),o.topic)+'\n\n'+
+  '[BODY \u2022 3-25 sec]\n'+pick(OPEN[o.lang][o.tone])+'\n'+body.join('\n')+'\n\n'+
+  '[CALL TO ACTION \u2022 last 3 sec]\n'+pick(CLOSE[o.lang][o.tone])+'\n'+CTA[o.lang][o.platform]+' '+pick(EMO[o.platform]);
+}
+function make(tool,o){
+ if(tool==='caption')return makeCaption(o);
+ if(tool==='hashtag')return makeHashtags(o);
+ if(tool==='hook')return makeHooks(o);
+ return makeScript(o);
+}
+
+function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
+function hideMsg(){$('msg').style.display='none';}
+
+function generate(isRegen){
+ hideMsg();
+ var topic=$('topic').value.replace(/^\s+|\s+$/g,'');
+ if(isRegen&&!topic&&lastIn){topic=lastIn.topic;$('topic').value=topic;}
+ if(!topic){showMsg('\uD83D\uDE0A Please type your topic or idea first, then press Generate.');$('topic').focus();return;}
+ if(isRegen&&!lastIn){showMsg('Nothing to regenerate yet. Press Generate first.');return;}
+ var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
+ lastIn=o;
+ $('resCard').style.display='block';
+ $('out').style.display='none';
+ $('load').style.display='block';
+ setTimeout(function(){
+  var text=make(cur,o);
+  lastOut=text;
+  var out=$('out');
+  out.textContent=text;
+  out.setAttribute('dir',o.lang==='ur'&&cur!=='hashtag'?'rtl':'ltr');
+  $('load').style.display='none';
+  out.style.display='block';
+  var h=lsGet('vp_hist');
+  h.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:cur,platform:o.platform,lang:o.lang,tone:o.tone,topic:o.topic,text:text,date:new Date().toLocaleString()});
+  lsSet('vp_hist',h.slice(0,20));
+  try{localStorage.setItem('vp_count',getCount()+1);}catch(e){}
+ },1100);
+}
+function clearAll(){
+ $('topic').value='';lastIn=null;lastOut='';hideMsg();
+ $('resCard').style.display='none';$('out').textContent='';
+ toast('Cleared');
+}
+function fallbackCopy(t){
+ var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';
+ document.body.appendChild(a);a.select();
+ try{document.execCommand('copy');toast('Copied to clipboard!');}catch(e){toast('Copy failed - select the text manually');}
+ document.body.removeChild(a);
+}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(function(){toast('Copied to clipboard!');},function(){fallbackCopy(t);});
+ }else fallbackCopy(t);
+}
+function copyOut(){if(!lastOut){toast('Generate something first');return;}copyText(lastOut);}
+function saveOut(){
+ if(!lastOut||!lastIn){toast('Generate something first');return;}
+ var s=lsGet('vp_saved');
+ s.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:lastIn.tool,platform:lastIn.platform,lang:lastIn.lang,tone:lastIn.tone,topic:lastIn.topic,text:lastOut,date:new Date().toLocaleString()});
+ lsSet('vp_saved',s);toast('Saved!');
+}
+
+function itemHTML(it,kind){
+ var t=TOOLS[it.tool]||TOOLS.caption;
+ var prev=it.text.length>220?it.text.substring(0,220)+'...':it.text;
+ var save=kind==='h'?'<button class="btn sm" onclick="act(\'save\','+it.id+',\'h\')">Save</button>':'';
+ return '<div class="item"><span class="tag">'+t.n+'</span><div class="meta">'+esc(it.platform)+' \u2022 '+esc(it.lang.toUpperCase())+' \u2022 '+esc(it.tone)+' \u2022 '+esc(it.date)+'</div>'+
+  '<b>'+esc(it.topic)+'</b><div class="prev">'+esc(prev)+'</div>'+
+  '<div class="ia"><button class="btn sm alt" onclick="act(\'copy\','+it.id+',\''+kind+'\')">Copy</button>'+save+
+  '<button class="btn sm alt" onclick="act(\'del\','+it.id+',\''+kind+'\')">Delete</button></div></div>';
+}
+function findItem(id,kind){
+ var l=lsGet(kind==='h'?'vp_hist':'vp_saved');
+ for(var i=0;i<l.length;i++)if(l[i].id===id)return {list:l,idx:i};
+ return null;
+}
+function act(a,id,kind){
+ var f=findItem(id,kind);if(!f)return;
+ var it=f.list[f.idx];
+ if(a==='copy')copyText(it.text);
+ else if(a==='save'){var s=lsGet('vp_saved');s.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:it.tool,platform:it.platform,lang:it.lang,tone:it.tone,topic:it.topic,text:it.text,date:it.date});lsSet('vp_saved',s);toast('Saved!');renderHist();}
+ else if(a==='del'){f.list.splice(f.idx,1);lsSet(kind==='h'?'vp_hist':'vp_saved',f.list);toast('Deleted');renderHist();renderDash();}
+}
+function clearHist(){lsSet('vp_hist',[]);renderHist();renderDash();toast('History cleared');}
+function renderList(el,list,kind,max,emptyMsg){
+ var h='';
+ for(var i=0;i<list.length&&i<max;i++)h+=itemHTML(list[i],kind);
+ $(el).innerHTML=h||'<div class="empty">'+emptyMsg+'</div>';
+}
+function renderHist(){
+ renderList('savedList',lsGet('vp_saved'),'s',50,'No saved content yet. Press Save on any result.');
+ renderList('histList',lsGet('vp_hist'),'h',20,'No history yet. Generate something first.');
+}
+function toolCards(){
+ var h='';
+ for(var k in TOOLS){h+='<div class="card tool" onclick="go(\'gen\',\''+k+'\')"><div class="ic">'+TOOLS[k].i+'</div><h3>'+TOOLS[k].n+'</h3><p>'+TOOLS[k].d+'</p></div>';}
+ return h;
+}
+function renderDash(){
+ $('sCount').textContent=getCount();
+ $('sSaved').textContent=lsGet('vp_saved').length;
+ var h=lsGet('vp_hist');
+ $('sHist').textContent=h.length;
+ renderList('dashRecent',h,'h',3,'Nothing here yet. Try a generator!');
+}
+
+function go(v,tool){
+ var views=['home','dash','gen','hist'],i;
+ for(i=0;i<views.length;i++)$('v-'+views[i]).className='view'+(views[i]===v?' on':'');
+ var key=v;
+ if(v==='gen'){
+  cur=tool||cur;key=cur;
+  $('gTitle').textContent=TOOLS[cur].i+' '+TOOLS[cur].n;
+  $('gDesc').textContent=TOOLS[cur].d;
+  $('resCard').style.display='none';lastOut='';lastIn=null;hideMsg();
+ }
+ if(v==='dash')renderDash();
+ if(v==='hist')renderHist();
+ var navs=document.getElementsByClassName('nav');
+ for(i=0;i<navs.length;i++)navs[i].className='nav'+(navs[i].getAttribute('data-k')===key?' on':'');
+ $('side').classList.remove('open');
+ window.scrollTo(0,0);
+}
+$('homeTools').innerHTML=toolCards();
+$('dashTools').innerHTML=toolCards();
+go('home');
+</script>
+</body>
+</html>
+go('home');
+/* ===== VERSION 2: real AI via /api/generate (falls back to templates) ===== */
+function finishGen(text,o,isAI){
+ lastOut=text;
+ var out=$('out');
+ out.textContent=text;
+ out.setAttribute('dir',o.lang==='ur'&&o.tool!=='hashtag'?'rtl':'ltr');
+ $('load').style.display='none';
+ out.style.display='block';
+ var h=lsGet('vp_hist');
+ h.unshift({id:Date.now()+Math.floor(Math.random()*1000),tool:o.tool,platform:o.platform,lang:o.lang,tone:o.tone,topic:o.topic,text:text,date:new Date().toLocaleString()});
+ lsSet('vp_hist',h.slice(0,20));
+ try{localStorage.setItem('vp_count',getCount()+1);}catch(e){}
+ toast(isAI?'\u2728 Written by AI':'AI server not connected - template used');
+}
+generate=function(isRegen){
+ hideMsg();
+ var topic=$('topic').value.replace(/^\s+|\s+$/g,'');
+ if(isRegen&&!topic&&lastIn){topic=lastIn.topic;$('topic').value=topic;}
+ if(!topic){showMsg('\uD83D\uDE0A Please type your topic or idea first, then press Generate.');$('topic').focus();return;}
+ if(isRegen&&!lastIn){showMsg('Nothing to regenerate yet. Press Generate first.');return;}
+ var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
+ lastIn=o;
+ $('resCard').style.display='block';
+ $('out').style.display='none';
+ $('load').style.display='block';
+ fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+ .then(function(r){
+  return r.json().then(function(d){
+   if(!r.ok||!d.text)throw new Error(d.error||'Server error');
+   return d.text;
+  });
+ })
+ .then(function(text){finishGen(text,o,true);})
+ .catch(function(){finishGen(make(o.tool,o),o,false);});
+};
+/* ===== END VERSION 2 ===== */
+</script>
