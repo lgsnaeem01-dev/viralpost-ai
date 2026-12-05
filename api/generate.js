@@ -1,4 +1,4 @@
-// api/generate.js  (ViralPost AI - Version 2, Gemini free backend)
+// api/generate.js  (ViralPost AI - Version 2, Gemini free backend, faster)
 var MODEL = 'gemini-3.8-flash'; // error aaye to AI Studio se current Flash model ka naam yahan likhein
 
 var PLATFORMS = ['Instagram', 'TikTok', 'YouTube', 'Facebook'];
@@ -6,10 +6,10 @@ var TONES = ['Professional', 'Funny', 'Motivational', 'Educational'];
 var LANGS = { en: 'English', ur: 'Urdu (use Urdu script)', hi: 'Hindi (use Devanagari script)' };
 
 var TASKS = {
-  caption: 'Write 3 different caption options labelled "Option 1", "Option 2", "Option 3". Each one needs a strong first line, a call to action suited to the platform, and a few fitting emojis.',
+  caption: 'Write 3 short caption options labelled "Option 1", "Option 2", "Option 3". Each one: a strong first line, one short sentence, a call to action for the platform, and 2 emojis. Maximum 35 words each.',
   hashtag: 'Write exactly 20 relevant hashtags (a mix of niche and popular), separated by spaces. Output only the hashtags.',
-  hook: 'Write 5 attention-grabbing hooks for the first 3 seconds of a video. Number them 1 to 5.',
-  script: 'Write a short video script with these sections: [HOOK 0-3 sec], [BODY], [CALL TO ACTION]. Match the length and style to the platform.'
+  hook: 'Write 5 short attention-grabbing hooks (maximum 12 words each) for the first 3 seconds of a video. Number them 1 to 5.',
+  script: 'Write a short video script (under 120 words) with these sections: [HOOK 0-3 sec], [BODY], [CALL TO ACTION].'
 };
 
 module.exports = async function (req, res) {
@@ -43,7 +43,10 @@ module.exports = async function (req, res) {
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
         contents: [{ parts: [{ text: TASKS[b.tool] + '\n\nTopic: ' + topic }] }],
-        generationConfig: { maxOutputTokens: 2000 }
+        generationConfig: {
+          maxOutputTokens: 1200,
+          thinkingConfig: { thinkingLevel: 'low' }
+        }
       })
     });
     var d = await r.json();
