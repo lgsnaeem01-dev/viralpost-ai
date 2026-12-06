@@ -128,6 +128,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
 <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 <symbol id="i-reply" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></symbol>
 <symbol id="i-brand" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.2 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></symbol>
 </defs></svg>
 <div class="side" id="side">
  <div class="brand" onclick="go('home')"><svg class="logo" viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M18 5L8 18h7l-1 9 10-13h-7z" fill="#fff"/></svg><span>ViralPost AI</span></div>
@@ -142,6 +143,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
  <button class="nav" data-k="calendar" onclick="go('gen','calendar')"><svg class="ic"><use href="#i-calendar"/></svg>Content Calendar</button>
  <button class="nav" data-k="reply" onclick="go('gen','reply')"><svg class="ic"><use href="#i-reply"/></svg>Comment Replies</button>
  <button class="nav" data-k="brand" onclick="go('brand')"><svg class="ic"><use href="#i-brand"/></svg>Brand Profile</button>
+ <button class="nav" data-k="pro" onclick="go('pro')"><svg class="ic"><use href="#i-star"/></svg>Upgrade to Pro</button>
  <button class="nav" data-k="hist" onclick="go('hist')"><svg class="ic"><use href="#i-hist"/></svg>History &amp; Saved</button>
 </div>
 
@@ -192,9 +194,9 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
    <div class="card price"><h3>Free</h3><div class="tagl">Available now</div>
     <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>10 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
     <button class="btn" onclick="go('gen','caption')">Start free</button></div>
-   <div class="card price pro"><h3>Pro</h3><div class="tagl">Coming soon</div>
-    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>Higher daily limits</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Brand profile for your business</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History on all your devices</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>More image styles</span></li></ul>
-    <button class="btn off" disabled>Coming soon</button></div>
+   <div class="card price pro"><h3>Pro</h3><div class="tagl">For regular creators</div>
+    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>Everything in Free</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>100 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Direct WhatsApp support</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>New tools and features first</span></li></ul>
+    <button class="btn" onclick="go('pro')">Get Pro</button></div>
   </div>
 
   <h2 class="sec">Questions</h2>
@@ -291,6 +293,23 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
    <div style="margin-bottom:14px"><label for="bStyle">How should your brand sound?</label><input class="in" id="bStyle" maxlength="120" placeholder="Example: warm, friendly and a little playful"></div>
    <label class="chk"><input type="checkbox" id="bOn" checked> Use my brand profile when generating</label>
    <div class="btns"><button class="btn" onclick="saveBrand()"><svg class="ic"><use href="#i-save"/></svg>Save profile</button><button class="btn alt" onclick="clearBrand()"><svg class="ic"><use href="#i-trash"/></svg>Clear profile</button></div>
+  </div>
+ </div>
+ <div class="view" id="v-pro">
+  <h1>Upgrade to <span class="grad">Pro</span></h1>
+  <p class="sub">More AI generations every day, plus direct support on WhatsApp.</p>
+  <div class="card" id="proStatus" style="margin-bottom:16px"></div>
+  <div class="plans" style="max-width:none">
+   <div class="card price pro"><h3>Pro</h3><div class="tagl" id="proPrice"></div>
+    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>100 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Direct WhatsApp support</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>New tools and features first</span></li></ul></div>
+   <div class="card" id="proHow"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <h3 style="margin-bottom:10px">Have a Pro code?</h3>
+   <label for="proCode">Enter your code</label>
+   <input class="in" id="proCode" maxlength="40" placeholder="Example: VP-7K2M9Q4X">
+   <div class="btns" style="margin-top:12px"><button class="btn" onclick="activatePro()"><svg class="ic"><use href="#i-check"/></svg>Activate Pro</button></div>
+   <div class="msg" id="proMsg"></div>
   </div>
  </div>
  <div class="view" id="v-hist">
@@ -406,17 +425,75 @@ function make(tool,o){
 function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
 function hideMsg(){$('msg').style.display='none';}
 
+/* ===== Pro plan (manual payment + activation code) ===== */
+/* EDIT THESE before you share the link: your price, your WhatsApp number (country code, no plus or spaces) and where customers should send money */
+var PAY={
+ price:'Rs 999 per month',
+ wa:'92XXXXXXXXXX',
+ account:'JazzCash / Easypaisa: 03XX-XXXXXXX (Account title: YOUR NAME)'
+};
+var PRO_LIMIT=100;
+function isoToday(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+function getPro(){try{return JSON.parse(localStorage.getItem('vp_pro'))||{};}catch(e){return {};}}
+function setPro(code,until){try{localStorage.setItem('vp_pro',JSON.stringify({code:code,until:until}));}catch(e){}}
+function clearPro(){try{localStorage.removeItem('vp_pro');}catch(e){}}
+function isPro(){var p=getPro();return !!(p.code&&p.until&&p.until>=isoToday());}
+function limitMax(){return isPro()?PRO_LIMIT:DAILY_LIMIT;}
+function payReady(){return PAY.wa.indexOf('X')<0&&PAY.account.indexOf('X')<0;}
+function proMsg(t,ok){
+ var el=$('proMsg');el.style.display='block';el.textContent=t;
+ el.style.background=ok?'#12372a':'#3b1d3f';el.style.borderColor=ok?'#2f9e6f':'#a3328f';el.style.color=ok?'#b8f5d6':'#ffb8ee';
+}
+function checkCode(code){
+ return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'checkcode',code:code})})
+ .then(function(r){return r.json();});
+}
+function activatePro(){
+ var code=$('proCode').value.replace(/\s+/g,'').toUpperCase();
+ if(!code){proMsg('Please enter your Pro code first.',false);return;}
+ checkCode(code).then(function(d){
+  if(d&&d.ok){setPro(code,d.until);proMsg('Pro is active until '+d.until+'. Thank you!',true);$('proCode').value='';renderPro();updLimit();}
+  else if(d&&d.error==='DAILY_LIMIT'){proMsg('Too many attempts. Please try again tomorrow.',false);}
+  else{proMsg('That code is not valid or has expired. Please check it and try again.',false);}
+ }).catch(function(){proMsg('Could not check the code right now. Please try again in a moment.',false);});
+}
+function verifyPro(){
+ var p=getPro();if(!p.code)return;
+ checkCode(p.code).then(function(d){
+  if(d&&d.ok===false){clearPro();updLimit();}
+  else if(d&&d.ok&&d.until){setPro(p.code,d.until);updLimit();}
+ }).catch(function(){});
+}
+function removePro(){clearPro();renderPro();updLimit();toast('Pro code removed from this browser');}
+function renderPro(){
+ var st=$('proStatus'),how=$('proHow');if(!st||!how)return;
+ var p=getPro();
+ if(isPro()){st.innerHTML='<b>Pro is active</b> until '+esc(p.until)+'. You get '+PRO_LIMIT+' AI generations per day. <a class="lnk" onclick="removePro()">Remove code</a>';}
+ else if(p.code){st.innerHTML='Your Pro code has expired. Send a new payment on WhatsApp to renew, then enter your new code below.';}
+ else{st.innerHTML='You are on the <b>Free</b> plan ('+DAILY_LIMIT+' AI generations per day).';}
+ $('proPrice').textContent=payReady()?PAY.price:'Coming soon';
+ if(payReady()){
+  var link='https://wa.me/'+PAY.wa+'?text='+encodeURIComponent('Hi, I want ViralPost AI Pro. I have sent the payment. My name is: ');
+  how.innerHTML='<h3 style="margin-bottom:10px">How to upgrade</h3>'+
+   '<p class="sub" style="margin-bottom:10px"><b>1.</b> Send <b>'+esc(PAY.price)+'</b> to:<br>'+esc(PAY.account)+'</p>'+
+   '<p class="sub" style="margin-bottom:10px"><b>2.</b> Send your name and a screenshot of the payment on WhatsApp.</p>'+
+   '<p class="sub" style="margin-bottom:14px"><b>3.</b> We send you a Pro code. Enter it below.</p>'+
+   '<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+link+'">Message us on WhatsApp</a>';
+ }else{
+  how.innerHTML='<h3 style="margin-bottom:10px">Pro is coming soon</h3><p class="sub">Payment details are being set up. Please check again soon. If you already have a Pro code, you can enter it below.</p>';
+ }
+}
 /* ===== Daily limit (no login needed) ===== */
 var DAILY_LIMIT=10; /* change this number to give each visitor more or fewer AI generations per day */
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function usedToday(){try{var u=JSON.parse(localStorage.getItem('vp_usage'))||{};return u.d===dayKey()?(u.n||0):0;}catch(e){return 0;}}
 function bumpUsage(){try{localStorage.setItem('vp_usage',JSON.stringify({d:dayKey(),n:usedToday()+1}));}catch(e){}}
-function leftToday(){return Math.max(0,DAILY_LIMIT-usedToday());}
-function limitText(){return 'You have used all '+DAILY_LIMIT+' free AI generations for today. Please come back tomorrow. A Pro plan with higher limits is coming soon.';}
+function leftToday(){return Math.max(0,limitMax()-usedToday());}
+function limitText(){return isPro()?('You have used all '+PRO_LIMIT+' AI generations for today. Please come back tomorrow.'):('You have used all '+DAILY_LIMIT+' free AI generations for today. Please come back tomorrow, or choose Upgrade to Pro in the menu for '+PRO_LIMIT+' per day.');}
 function updLimit(){
  var l=leftToday(),el=$('limitNote');
  if(!el)return;
- el.textContent=l>0?('Free AI generations left today: '+l+' of '+DAILY_LIMIT):limitText();
+ el.textContent=l>0?((isPro()?'Pro':'Free')+' AI generations left today: '+l+' of '+limitMax()):limitText();
  el.style.color=l>0?'':'#ffb8ee';
 }
 /* ===== Brand profile + AI-only tools ===== */
@@ -475,6 +552,7 @@ function generate(isRegen){
  if(leftToday()<=0){showMsg(limitText());updLimit();return;}
  var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
  var br=getBrand();
+ if(isPro())o.code=getPro().code;
  if(br.on!==false&&(br.name||br.what||br.aud||br.style)){o.brand={name:br.name||'',what:br.what||'',aud:br.aud||'',style:br.style||''};}
  lastIn=o;
  $('resCard').style.display='block';$('imgCard').style.display='none';
@@ -770,7 +848,7 @@ function renderDash(){
 }
 
 function go(v,tool){
- var views=['home','dash','gen','hist','brand'],i;
+ var views=['home','dash','gen','hist','brand','pro'],i;
  for(i=0;i<views.length;i++)$('v-'+views[i]).className='view'+(views[i]===v?' on':'');
  var key=v;
  if(v==='gen'){
@@ -788,6 +866,7 @@ function go(v,tool){
  if(v==='dash')renderDash();
  if(v==='hist')renderHist();
  if(v==='brand')loadBrand();
+ if(v==='pro')renderPro();
  var navs=document.getElementsByClassName('nav');
  for(i=0;i<navs.length;i++)navs[i].className='nav'+(navs[i].getAttribute('data-k')===key?' on':'');
  $('side').classList.remove('open');
@@ -796,6 +875,7 @@ function go(v,tool){
 $('homeTools').innerHTML=toolCards();
 $('dashTools').innerHTML=toolCards();
 initLogo();
+verifyPro();
 go('home');
 </script>
 </body>
