@@ -641,7 +641,8 @@ function go(v,tool){
  for(i=0;i<views.length;i++)$('v-'+views[i]).className='view'+(views[i]===v?' on':'');
  var key=v;
  if(v==='gen'){
-  cur=tool||cur;key=cur;
+  var prevTool=cur;cur=tool||cur;key=cur;
+  if(cur!==prevTool)$('topic').value='';
   $('gTitle').innerHTML=ico(TOOLS[cur].i,'big')+TOOLS[cur].n;
   $('gDesc').textContent=TOOLS[cur].d;
   $('topicLbl').textContent=TOOLS[cur].lab||'Your topic or idea';
