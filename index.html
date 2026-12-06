@@ -408,10 +408,10 @@ function updBrandNote(){
   el.innerHTML='Tip: add a <a class="lnk" onclick="go(\'brand\')">brand profile</a> so every result sounds like your business.';
  }
 }
-function failGen(){
+function failGen(why){
  lastOut='';
  $('load').style.display='none';$('resCard').style.display='none';
- showMsg('The AI service could not be reached right now. Please try again in a moment.');
+ showMsg('The AI service could not be reached right now. Please try again in a moment.'+(why?' (Reason: '+String(why).substring(0,160)+')':''));
 }
 /* ===== Version 2: real AI through /api/generate (falls back to templates) ===== */
 function finishGen(text,o,isAI){
@@ -450,7 +450,7 @@ function generate(isRegen){
   });
  })
  .then(function(text){clearTimeout(tm);finishGen(text,o,true);})
- .catch(function(){clearTimeout(tm);if(NEWT[o.tool]){failGen();return;}finishGen(make(o.tool,o),o,false);});
+ .catch(function(err){clearTimeout(tm);if(NEWT[o.tool]){failGen(err&&err.message);return;}finishGen(make(o.tool,o),o,false);});
 }
 /* ===== end Version 2 ===== */
 
