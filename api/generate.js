@@ -1,4 +1,4 @@
-// api/generate.js  (ViralPost AI - Gemini free backend, 8 tools + brand profile, auto-retry, safety limit)
+// api/generate.js  (ViralPost AI - Gemini free backend, 8 tools + brand profile, auto-retry, safety limit, Pro codes)
 // Agar pehla model busy ho to dosra try hota hai. Naam AI Studio ke model list se check kar lein.
 var MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 
@@ -21,13 +21,31 @@ var TASKS = {
 // The normal daily limit for visitors is set in index.html (DAILY_LIMIT).
 var IP_DAILY_MAX = 100;
 var hits = {};
-function tooMany(ip) {
+function tooMany(key, max) {
   var day = new Date().toISOString().slice(0, 10);
-  var h = hits[ip];
-  if (!h || h.day !== day) { h = hits[ip] = { day: day, n: 0 }; }
+  var h = hits[key];
+  if (!h || h.day !== day) { h = hits[key] = { day: day, n: 0 }; }
   h.n++;
   if (Object.keys(hits).length > 5000) { hits = {}; }
-  return h.n > IP_DAILY_MAX;
+  return h.n > max;
+}
+
+// Pro codes live in the Vercel setting PRO_CODES, written like:  VP-7K2M9Q4X:2027-01-31,VP-AB12CD34:2027-02-15
+// (each code, a colon, then the last day it works)
+function proStatus(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (code.length < 6) return { ok: false };
+  var list = String(process.env.PRO_CODES || '').split(',');
+  var today = new Date().toISOString().slice(0, 10);
+  for (var i = 0; i < list.length; i++) {
+    var parts = list[i].trim().split(':');
+    var c = (parts[0] || '').trim().toUpperCase();
+    var until = (parts[1] || '').trim();
+    if (c && c === code && /^\d{4}-\d{2}-\d{2}$/.test(until) && until >= today) {
+      return { ok: true, until: until };
+    }
+  }
+  return { ok: false };
 }
 
 function clean(v, n) {
@@ -63,6 +81,14 @@ module.exports = async function (req, res) {
     return res.status(405).json({ error: 'Use POST' });
   }
   var b = req.body || {};
+  var ip = String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim() || 'unknown';
+
+  if (b.action === 'checkcode') {
+    if (tooMany('c:' + ip, 40)) return res.status(429).json({ error: 'DAILY_LIMIT' });
+    var st = proStatus(b.code);
+    return res.status(200).json(st.ok ? { ok: true, until: st.until } : { ok: false });
+  }
+
   var topic = String(b.topic || '').trim().slice(0, 400);
 
   if (!topic) return res.status(400).json({ error: 'Topic is empty' });
@@ -73,8 +99,8 @@ module.exports = async function (req, res) {
     return res.status(500).json({ error: 'API key is not set on the server' });
   }
 
-  var ip = String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim() || 'unknown';
-  if (tooMany(ip)) {
+  var isPro = proStatus(b.code).ok;
+  if (tooMany('g:' + ip, isPro ? 1000 : IP_DAILY_MAX)) {
     return res.status(429).json({ error: 'DAILY_LIMIT' });
   }
 
