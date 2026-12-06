@@ -324,6 +324,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
 </div>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 var TOOLS={
  caption:{n:'Caption Generator',i:'caption',d:'Write scroll-stopping captions with the right tone and call to action.'},
@@ -426,12 +427,9 @@ function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
 function hideMsg(){$('msg').style.display='none';}
 
 /* ===== Pro plan (manual payment + activation code) ===== */
-/* EDIT THESE before you share the link: your price, your WhatsApp number (country code, no plus or spaces) and where customers should send money */
-var PAY={
- price:'Rs 999 per month',
- wa:'92XXXXXXXXXX',
- account:'JazzCash / Easypaisa: 03XX-XXXXXXX (Account title: YOUR NAME)'
-};
+/* Your price, WhatsApp number and payment account are set in the separate file config.js (so updating index.html never erases them). */
+var PAY=window.PAY_CONFIG||{price:'Rs 999 per month',wa:'92XXXXXXXXXX',account:'JazzCash / Easypaisa: 03XX-XXXXXXX (Account title: YOUR NAME)'};
+function waNum(){var d=String(PAY.wa||'').replace(/\D/g,'');if(d.charAt(0)==='0')d='92'+d.substring(1);return d;}
 var PRO_LIMIT=100;
 function isoToday(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
 function getPro(){try{return JSON.parse(localStorage.getItem('vp_pro'))||{};}catch(e){return {};}}
@@ -439,7 +437,7 @@ function setPro(code,until){try{localStorage.setItem('vp_pro',JSON.stringify({co
 function clearPro(){try{localStorage.removeItem('vp_pro');}catch(e){}}
 function isPro(){var p=getPro();return !!(p.code&&p.until&&p.until>=isoToday());}
 function limitMax(){return isPro()?PRO_LIMIT:DAILY_LIMIT;}
-function payReady(){return PAY.wa.indexOf('X')<0&&PAY.account.indexOf('X')<0;}
+function payReady(){var w=waNum(),a=String(PAY.account||'');return /^\d{10,15}$/.test(w)&&a.length>5&&a.indexOf('XXXX')<0&&a.indexOf('YOUR NAME')<0;}
 function proMsg(t,ok){
  var el=$('proMsg');el.style.display='block';el.textContent=t;
  el.style.background=ok?'#12372a':'#3b1d3f';el.style.borderColor=ok?'#2f9e6f':'#a3328f';el.style.color=ok?'#b8f5d6':'#ffb8ee';
@@ -473,7 +471,7 @@ function renderPro(){
  else{st.innerHTML='You are on the <b>Free</b> plan ('+DAILY_LIMIT+' AI generations per day).';}
  $('proPrice').textContent=payReady()?PAY.price:'Coming soon';
  if(payReady()){
-  var link='https://wa.me/'+PAY.wa+'?text='+encodeURIComponent('Hi, I want ViralPost AI Pro. I have sent the payment. My name is: ');
+  var link='https://wa.me/'+waNum()+'?text='+encodeURIComponent('Hi, I want ViralPost AI Pro. I have sent the payment. My name is: ');
   how.innerHTML='<h3 style="margin-bottom:10px">How to upgrade</h3>'+
    '<p class="sub" style="margin-bottom:10px"><b>1.</b> Send <b>'+esc(PAY.price)+'</b> to:<br>'+esc(PAY.account)+'</p>'+
    '<p class="sub" style="margin-bottom:10px"><b>2.</b> Send your name and a screenshot of the payment on WhatsApp.</p>'+
