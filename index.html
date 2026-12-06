@@ -190,7 +190,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
   <p class="secsub">ViralPost AI is free while we are in beta.</p>
   <div class="plans">
    <div class="card price"><h3>Free</h3><div class="tagl">Available now</div>
-    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
+    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>10 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
     <button class="btn" onclick="go('gen','caption')">Start free</button></div>
    <div class="card price pro"><h3>Pro</h3><div class="tagl">Coming soon</div>
     <ul><li><svg class="ic"><use href="#i-check"/></svg><span>Higher daily limits</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Brand profile for your business</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History on all your devices</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>More image styles</span></li></ul>
@@ -199,7 +199,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
 
   <h2 class="sec">Questions</h2>
   <p class="secsub">Quick answers before you start.</p>
-  <details><summary>Is ViralPost AI really free?</summary><p>Yes, it is free during the beta. Daily limits may be added later to keep it running for everyone.</p></details>
+  <details><summary>Is ViralPost AI really free?</summary><p>Yes, it is free during the beta. Each visitor gets 10 free AI generations per day, which keeps it running for everyone.</p></details>
   <details><summary>Who writes the content?</summary><p>An AI model writes it from your topic, tone and platform. Always read and edit it before you post, because AI can make mistakes.</p></details>
   <details><summary>Is my content saved?</summary><p>History and saved items are stored only in your own browser. If you clear your browser data, they are removed.</p></details>
   <details><summary>What should I not type in?</summary><p>Your topic text is sent to an AI service to generate the result. Please do not enter private or confidential information.</p></details>
@@ -246,6 +246,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
     <button class="btn alt" onclick="generate(true)"><svg class="ic"><use href="#i-refresh"/></svg>Regenerate</button>
     <button class="btn alt" onclick="clearAll()"><svg class="ic"><use href="#i-trash"/></svg>Clear</button>
    </div>
+   <div id="limitNote" class="sub" style="margin:12px 0 0;font-size:13px"></div>
    <div class="msg" id="msg"></div>
   </div>
   <div class="card res" id="resCard" style="display:none">
@@ -405,6 +406,19 @@ function make(tool,o){
 function showMsg(m){var e=$('msg');e.textContent=m;e.style.display='block';}
 function hideMsg(){$('msg').style.display='none';}
 
+/* ===== Daily limit (no login needed) ===== */
+var DAILY_LIMIT=10; /* change this number to give each visitor more or fewer AI generations per day */
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function usedToday(){try{var u=JSON.parse(localStorage.getItem('vp_usage'))||{};return u.d===dayKey()?(u.n||0):0;}catch(e){return 0;}}
+function bumpUsage(){try{localStorage.setItem('vp_usage',JSON.stringify({d:dayKey(),n:usedToday()+1}));}catch(e){}}
+function leftToday(){return Math.max(0,DAILY_LIMIT-usedToday());}
+function limitText(){return 'You have used all '+DAILY_LIMIT+' free AI generations for today. Please come back tomorrow. A Pro plan with higher limits is coming soon.';}
+function updLimit(){
+ var l=leftToday(),el=$('limitNote');
+ if(!el)return;
+ el.textContent=l>0?('Free AI generations left today: '+l+' of '+DAILY_LIMIT):limitText();
+ el.style.color=l>0?'':'#ffb8ee';
+}
 /* ===== Brand profile + AI-only tools ===== */
 var NEWT={bio:1,ytitle:1,calendar:1,reply:1};
 function getBrand(){var b={};try{b=JSON.parse(localStorage.getItem('vp_brand'))||{};}catch(e){}return b;}
@@ -425,6 +439,7 @@ function updBrandNote(){
 }
 function friendlyWhy(w){
  w=String(w||'');
+ if(w==='DAILY_LIMIT')return 'Too many requests came from your connection today. Please try again tomorrow.';
  if(/abort|too long|timed? ?out/i.test(w))return 'The AI is taking too long (it may be busy). Please press Generate again in a few seconds.';
  if(/high demand|overloaded|unavailable|try again later/i.test(w))return 'The AI is very busy right now. Please wait a few seconds and press Generate again.';
  if(/quota|rate limit|exhausted/i.test(w))return 'The free AI limit has been reached for now. Please try again a little later.';
@@ -437,6 +452,8 @@ function failGen(why){
 }
 /* ===== Version 2: real AI through /api/generate (falls back to templates) ===== */
 function finishGen(text,o,isAI){
+ if(isAI)bumpUsage();
+ updLimit();
  lastOut=text;
  var out=$('out');
  out.textContent=text;
@@ -455,6 +472,7 @@ function generate(isRegen){
  if(isRegen&&!topic&&lastIn){topic=lastIn.topic;$('topic').value=topic;}
  if(!topic){showMsg('Please type your topic or idea first, then press Generate.');$('topic').focus();return;}
  if(isRegen&&!lastIn){showMsg('Nothing to regenerate yet. Press Generate first.');return;}
+ if(leftToday()<=0){showMsg(limitText());updLimit();return;}
  var o={topic:topic,platform:$('platform').value,lang:$('lang').value,tone:$('tone').value,tool:cur};
  var br=getBrand();
  if(br.on!==false&&(br.name||br.what||br.aud||br.style)){o.brand={name:br.name||'',what:br.what||'',aud:br.aud||'',style:br.style||''};}
@@ -472,7 +490,7 @@ function generate(isRegen){
   });
  })
  .then(function(text){clearTimeout(tm);finishGen(text,o,true);})
- .catch(function(err){clearTimeout(tm);if(NEWT[o.tool]){failGen(err&&err.message);return;}finishGen(make(o.tool,o),o,false);if(err&&err.message)showMsg(friendlyWhy(err.message));});
+ .catch(function(err){clearTimeout(tm);if(NEWT[o.tool]||(err&&err.message==='DAILY_LIMIT')){failGen(err&&err.message);return;}finishGen(make(o.tool,o),o,false);if(err&&err.message)showMsg(friendlyWhy(err.message));});
 }
 /* ===== end Version 2 ===== */
 
@@ -764,6 +782,7 @@ function go(v,tool){
   $('topic').placeholder=TOOLS[cur].ph||'Example: morning workout, my new cafe, learning English...';
   $('imgBtn').style.display=(cur==='calendar'||cur==='reply')?'none':'';
   updBrandNote();
+  updLimit();
   $('resCard').style.display='none';$('imgCard').style.display='none';lastOut='';lastIn=null;hideMsg();
  }
  if(v==='dash')renderDash();
