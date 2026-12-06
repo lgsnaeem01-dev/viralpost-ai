@@ -192,7 +192,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
   <p class="secsub">ViralPost AI is free while we are in beta.</p>
   <div class="plans">
    <div class="card price"><h3>Free</h3><div class="tagl">Available now</div>
-    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>10 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
+    <ul><li><svg class="ic"><use href="#i-check"/></svg><span>All 8 content tools</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>5 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Post image maker</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>English, Urdu and Hindi</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>History saved in your browser</span></li></ul>
     <button class="btn" onclick="go('gen','caption')">Start free</button></div>
    <div class="card price pro"><h3>Pro</h3><div class="tagl">For regular creators</div>
     <ul><li><svg class="ic"><use href="#i-check"/></svg><span>Everything in Free</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>100 AI generations per day</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>Direct WhatsApp support</span></li><li><svg class="ic"><use href="#i-check"/></svg><span>New tools and features first</span></li></ul>
@@ -201,7 +201,7 @@ a.lnk{color:#a78bfa;cursor:pointer;text-decoration:underline}
 
   <h2 class="sec">Questions</h2>
   <p class="secsub">Quick answers before you start.</p>
-  <details><summary>Is ViralPost AI really free?</summary><p>Yes, it is free during the beta. Each visitor gets 10 free AI generations per day, which keeps it running for everyone.</p></details>
+  <details><summary>Is ViralPost AI really free?</summary><p>Yes, it is free during the beta. Each visitor gets 5 free AI generations per day, which keeps it running for everyone.</p></details>
   <details><summary>Who writes the content?</summary><p>An AI model writes it from your topic, tone and platform. Always read and edit it before you post, because AI can make mistakes.</p></details>
   <details><summary>Is my content saved?</summary><p>History and saved items are stored only in your own browser. If you clear your browser data, they are removed.</p></details>
   <details><summary>What should I not type in?</summary><p>Your topic text is sent to an AI service to generate the result. Please do not enter private or confidential information.</p></details>
@@ -482,7 +482,7 @@ function renderPro(){
  }
 }
 /* ===== Daily limit (no login needed) ===== */
-var DAILY_LIMIT=10; /* change this number to give each visitor more or fewer AI generations per day */
+var DAILY_LIMIT=5; /* change this number to give each visitor more or fewer AI generations per day */
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function usedToday(){try{var u=JSON.parse(localStorage.getItem('vp_usage'))||{};return u.d===dayKey()?(u.n||0):0;}catch(e){return 0;}}
 function bumpUsage(){try{localStorage.setItem('vp_usage',JSON.stringify({d:dayKey(),n:usedToday()+1}));}catch(e){}}
