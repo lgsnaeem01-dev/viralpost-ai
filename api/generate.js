@@ -24,18 +24,25 @@ function sleep(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
 
-async function callModel(model, payload) {
+async function callModel(model, payload, ms) {
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
-  var r = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': process.env.GEMINI_API_KEY
-    },
-    body: JSON.stringify(payload)
-  });
-  var d = await r.json();
-  return { ok: r.ok, status: r.status, d: d };
+  var ctl = new AbortController();
+  var timer = setTimeout(function () { ctl.abort(); }, ms);
+  try {
+    var r = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_API_KEY
+      },
+      body: JSON.stringify(payload),
+      signal: ctl.signal
+    });
+    var d = await r.json();
+    return { ok: r.ok, status: r.status, d: d };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 module.exports = async function (req, res) {
@@ -77,27 +84,27 @@ module.exports = async function (req, res) {
     }
   };
 
+  // Order of tries: model 1, model 2, model 1 again. Each try waits at most 9 seconds.
+  var order = [MODELS[0], MODELS[1] || MODELS[0], MODELS[0]];
+  var t0 = Date.now();
   var lastErr = 'AI request failed';
-  for (var m = 0; m < MODELS.length; m++) {
-    for (var a = 0; a < 2; a++) {
-      var out;
-      try {
-        out = await callModel(MODELS[m], payload);
-      } catch (e) {
-        lastErr = 'Network error';
-        await sleep(700);
-        continue;
-      }
-      if (out.ok) {
-        var parts = (out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts) || [];
-        var text = parts.map(function (p) { return p.text || ''; }).join('');
-        if (text) return res.status(200).json({ text: text });
-        lastErr = 'Empty answer from AI';
-        break;
-      }
+  for (var i = 0; i < order.length; i++) {
+    if (i > 0 && Date.now() - t0 > 20000) break;
+    var out;
+    try {
+      out = await callModel(order[i], payload, 9000);
+    } catch (e) {
+      lastErr = 'The AI took too long to answer';
+      continue;
+    }
+    if (out.ok) {
+      var parts = (out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts) || [];
+      var text = parts.map(function (p) { return p.text || ''; }).join('');
+      if (text) return res.status(200).json({ text: text });
+      lastErr = 'Empty answer from AI';
+    } else {
       lastErr = (out.d && out.d.error && out.d.error.message) || 'AI request failed';
-      if (out.status === 400 || out.status === 404) break; // wrong model or bad request: try the next model
-      if (a === 0) await sleep(800); // busy: wait a moment, then try again
+      if (out.status === 429 || out.status === 503) await sleep(400);
     }
   }
   return res.status(502).json({ error: lastErr });
